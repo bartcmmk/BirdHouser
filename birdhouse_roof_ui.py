@@ -9,7 +9,8 @@ SETUP
 USE
     * Change any input on the left; the results on the right update by themselves
       (untick "Auto-update" and press Calculate if you prefer to do it by hand).
-    * Your inputs are remembered between sessions in birdhouse_inputs.json (same folder).
+    * Your inputs are remembered between sessions in inputs/birdhouse_inputs.json (not tracked by git).
+      The first time, the window starts from the example inputs in Dummy_data/birdhouse_inputs.json.
     * All maths lives in birdhouse_roof.py; this file only shows it.
     * "Print templates (PDF)" writes the notched disc and the six roof faces at true size (1:1).
     * Generated files are saved in the output/ folder beside this file (created if needed).
@@ -35,7 +36,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import birdhouse_roof as eng  # noqa: E402  (the calculation engine)
 
-SAVE_FILE = os.path.join(HERE, "birdhouse_inputs.json")
+INPUTS_DIR = os.path.join(HERE, "inputs")                       # your own measurements (not tracked by git)
+DUMMY_FILE = os.path.join(HERE, "Dummy_data", "birdhouse_inputs.json")   # example inputs (tracked)
+SAVE_FILE = os.path.join(INPUTS_DIR, "birdhouse_inputs.json")    # last-used inputs, saved on close
 COLORS = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#b07aa1", "#76b7b2"]
 
 FIX_LABELS = {
@@ -1021,16 +1024,16 @@ class App(ttk.Window):
         return {k: (bool(v.get()) if k in BOOL_KEYS else str(v.get())) for k, v in self.v.items()}
 
     def save_inputs(self):
-        output_dir = eng.output_path("birdhouse_inputs_named.json").parent
+        os.makedirs(INPUTS_DIR, exist_ok=True)
         path = filedialog.asksaveasfilename(defaultextension=".json", filetypes=[("Inputs", "*.json")],
-                                            initialdir=output_dir, initialfile="birdhouse_inputs_named.json")
+                                            initialdir=INPUTS_DIR, initialfile="birdhouse_inputs_named.json")
         if path:
-            path = eng.output_path(path)
             with open(path, "w", encoding="utf-8") as fh:
                 json.dump(self._snapshot(), fh, indent=1)
 
     def load_inputs(self):
-        path = filedialog.askopenfilename(filetypes=[("Inputs", "*.json")], initialdir=HERE)
+        start = INPUTS_DIR if os.path.isdir(INPUTS_DIR) else HERE
+        path = filedialog.askopenfilename(filetypes=[("Inputs", "*.json")], initialdir=start)
         if path:
             try:
                 with open(path, encoding="utf-8") as fh:
@@ -1088,16 +1091,22 @@ class App(ttk.Window):
 
     def _save_last(self):
         try:
+            os.makedirs(INPUTS_DIR, exist_ok=True)
             with open(SAVE_FILE, "w", encoding="utf-8") as fh:
                 json.dump(self._snapshot(), fh, indent=1)
         except OSError:
             pass
 
     def _load_last(self):
-        try:
-            with open(SAVE_FILE, encoding="utf-8") as fh:
-                data = json.load(fh)
-        except (OSError, ValueError):
+        data = None
+        for path in (SAVE_FILE, DUMMY_FILE):                 # last session first, else the example inputs
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    data = json.load(fh)
+                break
+            except (OSError, ValueError):
+                continue
+        if data is None:
             return
         for k, var in self.v.items():
             if k in data:

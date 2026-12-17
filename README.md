@@ -26,9 +26,9 @@ everything you need to cut and assemble the roof, even when the hexagon is not p
 |---|---|
 | `birdhouse_roof.py` | The calculation engine. Also runs on its own from the command line. |
 | `birdhouse_roof_ui.py` | A desktop window (ttkbootstrap) on top of the engine, with live results. |
-| `birdhouse_inputs.json` | The window's last-used inputs, saved automatically when you close it. |
-| `birdhouse_inputs_echt.json` | A saved set of real measurements. Load it with **Load inputs…**. |
-| `output/` | Generated files (PDF, CSV, PNG, saved inputs). Created when needed and ignored by git. |
+| `Dummy_data/birdhouse_inputs.json` | Example inputs, tracked by git. The window starts from these the first time it runs. |
+| `inputs/` | Your own measurements, ignored by git. The window saves its last-used inputs here (`birdhouse_inputs.json`) when you close it, and **Save inputs… / Load inputs…** open here. |
+| `output/` | Generated files (PDF, CSV, PNG, text report). Created when needed and ignored by git. |
 
 ## Installation
 
@@ -52,7 +52,7 @@ python birdhouse_roof_ui.py
 - If the angles don't add up to 720°, **Fix angle sum** corrects them. There are several ways to
   share out the difference; the default keeps your side lengths and makes the hexagon close exactly.
   **Undo** puts your original angles back.
-- **Save inputs… / Load inputs…** store and restore a full set of inputs as JSON.
+- **Save inputs… / Load inputs…** store and restore a full set of inputs as JSON, in `inputs/`.
 - **Export CSV…** writes the tile and hip-beam cut lists.
 - **Print templates (PDF)…** writes the true-size templates.
 
