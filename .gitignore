@@ -6,5 +6,6 @@ __pycache__/
 # generated output
 output/
 
-# your own measurements (only Dummy_data/ is tracked)
-inputs/
+# your own measurements: keep the folder, ignore its contents
+inputs/*
+!inputs/.gitkeep
